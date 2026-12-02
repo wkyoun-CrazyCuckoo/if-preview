@@ -1,0 +1,163 @@
+/*
+ * iF Indi Fly 디자인 토큰 (CSS 변수)
+ * 이 파일은 자동으로 만든 파일입니다. 직접 고치지 마세요.
+ * 원본: docs/design/design-tokens.json → 명령: python manage.py build_design_tokens
+ * 테마: 기본 라이트, 기기가 다크 모드면 자동 다크, <html data-theme="light|dark">로 직접 지정 가능
+ */
+
+:root {
+  color-scheme: light;
+  --bg: #FFFFFF;
+  --bg-subtle: #F5F7FA;
+  --surface: #FFFFFF;
+  --surface-raised: #FFFFFF;
+  --border: #E3E8EF;
+  --border-strong: #C9D2DD;
+  --ink: #14202E;
+  --ink-muted: #4A5668;
+  --ink-subtle: #647184;
+  --brand-600: #176AC8;
+  --brand-500: #1995DB;
+  --brand-400: #21ADE2;
+  --brand-navy: #112941;
+  --primary: #176AC8;
+  --primary-hover: #1559AD;
+  --primary-ink: #FFFFFF;
+  --primary-tint: #E8F2FC;
+  --focus-ring: #21ADE2;
+  --rank-up: #C8322F;
+  --rank-down: #5B6B82;
+  --rank-new: #B4610A;
+  --medal-gold: #F4C542;
+  --medal-silver: #D3DAE2;
+  --medal-bronze: #E9B48C;
+  --ink-on-medal: #14202E;
+  --ind-live: #176AC8;
+  --ind-fandom: #C93C7A;
+  --ind-lineup: #C8650F;
+  --ind-activity: #0F8F7A;
+  --ind-streaming: #1C8FC4;
+  --danger: #C8322F;
+  --success: #1E8A4F;
+  --shadow-card: 0 1px 2px rgba(17, 41, 65, 0.06), 0 4px 12px rgba(17, 41, 65, 0.06);
+  --shadow-card-hover: 0 2px 4px rgba(17, 41, 65, 0.08), 0 12px 28px rgba(17, 41, 65, 0.12);
+  --shadow-overlay: 0 16px 48px rgba(17, 41, 65, 0.18);
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --text-display-size: 40px;
+  --text-display-line: 48px;
+  --text-display-weight: 800;
+  --text-display-tracking: -0.02em;
+  --text-h1-size: 32px;
+  --text-h1-line: 40px;
+  --text-h1-weight: 700;
+  --text-h1-tracking: -0.015em;
+  --text-h2-size: 24px;
+  --text-h2-line: 32px;
+  --text-h2-weight: 700;
+  --text-h2-tracking: -0.01em;
+  --text-h3-size: 18px;
+  --text-h3-line: 26px;
+  --text-h3-weight: 600;
+  --text-body-lg-size: 17px;
+  --text-body-lg-line: 28px;
+  --text-body-lg-weight: 400;
+  --text-body-size: 15px;
+  --text-body-line: 24px;
+  --text-body-weight: 400;
+  --text-caption-size: 13px;
+  --text-caption-line: 18px;
+  --text-caption-weight: 500;
+  --text-label-size: 12px;
+  --text-label-line: 16px;
+  --text-label-weight: 600;
+  --text-label-tracking: 0.02em;
+  --text-score-size: 28px;
+  --text-score-line: 32px;
+  --text-score-weight: 800;
+  --text-score-tracking: -0.02em;
+  --text-rank-size: 22px;
+  --text-rank-line: 24px;
+  --text-rank-weight: 800;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+  --content-max: 1200px;
+  --header-height: 64px;
+  --bp-mobile: 640px;
+  --bp-tablet: 1024px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0D1622;
+  --bg-subtle: #111C2A;
+  --surface: #162231;
+  --surface-raised: #1C2A3B;
+  --border: #263548;
+  --border-strong: #34465A;
+  --ink: #EEF3F8;
+  --ink-muted: #A9B6C4;
+  --ink-subtle: #8A99AB;
+  --primary: #4FB3EC;
+  --primary-hover: #74C3F0;
+  --primary-ink: #08223D;
+  --primary-tint: #12304D;
+  --focus-ring: #4FB3EC;
+  --rank-up: #FF7A72;
+  --rank-down: #9AA9BB;
+  --rank-new: #F5A742;
+  --ind-live: #5A9BF0;
+  --ind-fandom: #F07AAE;
+  --ind-lineup: #F5A742;
+  --ind-activity: #3CC9AE;
+  --ind-streaming: #7FD6F7;
+  --danger: #FF7A72;
+  --success: #5CD493;
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-card-hover: 0 0 0 1px rgba(79, 179, 236, 0.35), 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-overlay: 0 16px 48px rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0D1622;
+    --bg-subtle: #111C2A;
+    --surface: #162231;
+    --surface-raised: #1C2A3B;
+    --border: #263548;
+    --border-strong: #34465A;
+    --ink: #EEF3F8;
+    --ink-muted: #A9B6C4;
+    --ink-subtle: #8A99AB;
+    --primary: #4FB3EC;
+    --primary-hover: #74C3F0;
+    --primary-ink: #08223D;
+    --primary-tint: #12304D;
+    --focus-ring: #4FB3EC;
+    --rank-up: #FF7A72;
+    --rank-down: #9AA9BB;
+    --rank-new: #F5A742;
+    --ind-live: #5A9BF0;
+    --ind-fandom: #F07AAE;
+    --ind-lineup: #F5A742;
+    --ind-activity: #3CC9AE;
+    --ind-streaming: #7FD6F7;
+    --danger: #FF7A72;
+    --success: #5CD493;
+    --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --shadow-card-hover: 0 0 0 1px rgba(79, 179, 236, 0.35), 0 8px 24px rgba(0, 0, 0, 0.45);
+    --shadow-overlay: 0 16px 48px rgba(0, 0, 0, 0.6);
+  }
+}
