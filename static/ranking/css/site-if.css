@@ -237,6 +237,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--focus-ring); ou
 .if-acard__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* 유튜브 hqdefault 썸네일은 위아래에 검은 띠가 들어 있어, 위아래를 1/6씩 잘라 낸다. */
 img.if-acard__img { top: -16.67%; height: 133.34%; }
+.if-top__img--empty .if-ci { width: 26px; height: auto; opacity: 0.55; }
+/* 대표 이미지가 없으면 iF 로고(12-08 센터장님) */
+.if-acard__img--empty .if-ci { width: 34%; height: auto; opacity: 0.45; }
 .if-acard__img--empty { display: flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 800; color: rgba(255, 255, 255, 0.3); }
 .if-acard::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.55) 100%); }
 .if-acard > span:not(.if-acard__img) { position: relative; z-index: 1; }
@@ -302,6 +305,10 @@ img.if-acard__img { top: -16.67%; height: 133.34%; }
   background: var(--ahero-img) center / cover no-repeat; filter: blur(28px) brightness(0.7); transform: scale(1.1);
 }
 .if-ahero__img { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 100%; aspect-ratio: 16 / 9; width: auto; max-width: 100%; object-fit: cover; }
+/* 유튜브 채널 배너: 가로로 꽉 채우고(아주 넓은 화면은 최대 폭까지) 가운데를 보여 준다 */
+.if-ahero--banner .if-ahero__img { width: 100%; max-width: 1707px; aspect-ratio: auto; object-fit: cover; object-position: center; }
+/* 유튜브 프로필 사진(정사각형): 가운데에 두고 양옆은 같은 사진을 흐리게 깐다 */
+.if-ahero--profile .if-ahero__img { aspect-ratio: 1 / 1; object-position: center; }
 .if-ahero--empty { background: linear-gradient(120deg, var(--brand-navy), var(--brand-600)); }
 .if-ahero__name { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, 0.85); font-size: 48px; font-weight: 800; letter-spacing: -0.02em; }
 .if-ahero__bar { position: relative; height: 100%; display: flex; align-items: flex-end; padding-bottom: var(--space-4); }
