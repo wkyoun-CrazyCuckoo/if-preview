@@ -612,11 +612,18 @@ a.if-social__icon:hover { transform: translateY(-2px); }
 
 /* ---------- 공유 카드 ---------- */
 .if-cardbtn { align-self: flex-start; }
-.if-share { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); max-width: 420px; margin: 0 auto; text-align: center; }
+.if-share { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); max-width: 560px; margin: 0 auto; text-align: center; }
 .if-share h1 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 800; }
 .if-share p { margin: 0; }
-.if-share__tabs { display: flex; gap: var(--space-2); }
-.if-share__tabs .if-btn[aria-pressed="true"] { background: var(--primary-tint); border-color: var(--primary); color: var(--primary); }
+.if-share__bar { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3) var(--space-4); width: 100%; }
+.if-share__seg { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; gap: 2px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); }
+/* 켜진 칸의 하늘색 바탕이 옆 칸으로 미끄러져 움직인다 */
+.if-share__seg::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 8px) / 2); border-radius: calc(var(--radius-md) - 2px); background: var(--primary-tint); transition: transform .45s cubic-bezier(.4,0,.2,1); }
+.if-share__seg:has(button:nth-child(2)[aria-pressed="true"])::before { transform: translateX(calc(100% + 2px)); }
+.if-share__seg button { position: relative; min-height: 36px; padding: 0 var(--space-4); border: 0; border-radius: calc(var(--radius-md) - 2px); background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: color .45s ease; }
+.if-share__seg button[aria-pressed="true"] { color: var(--primary); }
+.if-share__stage { width: 100%; }
+.if-share__previews { width: 100%; }
 .if-share__preview { width: 100%; margin: 0; }
 .if-share__preview[hidden] { display: none; }
 .if-share__preview img { display: block; width: auto; height: auto; max-width: 100%; max-height: 72vh; margin: 0 auto; border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-card); }
