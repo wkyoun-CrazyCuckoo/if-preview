@@ -27,6 +27,10 @@ body {
 img { max-width: 100%; display: block; }
 a { color: var(--primary); }
 a:hover { color: var(--primary-hover); }
+/* 링크(a)형 버튼은 마우스를 올려도 글자색을 유지한다 (위 a:hover가 글자를 배경색과 같게 만드는 문제 방지) */
+a.if-btn--primary, a.if-btn--primary:hover { color: var(--primary-ink); }
+a.if-btn--secondary, a.if-btn--secondary:hover { color: var(--ink); }
+a.if-btn--ghost, a.if-btn--ghost:hover { color: var(--primary); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 .if-sr-only {
