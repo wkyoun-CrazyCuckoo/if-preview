@@ -477,7 +477,6 @@ button.if-cal__day:not(.has-show).is-selected { background: #F8C8C2; color: #8A1
 
 /* 아티스트 평가 */
 .if-eval__score { display: flex; align-items: baseline; gap: var(--space-2); font-size: 36px; line-height: 40px; font-weight: 800; letter-spacing: -0.02em; }
-.if-eval__star { color: var(--ind-fandom); font-size: 26px; }
 .if-eval__unit { font-size: 13px; font-weight: 600; color: var(--ink-subtle); letter-spacing: 0; }
 .if-eval__rank { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); color: var(--ink-muted); }
 .if-eval__rank b { color: var(--ink); font-size: 18px; }
@@ -660,3 +659,6 @@ a.if-social__icon:hover { transform: translateY(-2px); }
 .if-subgenre.is-current { outline: 3px solid #F0641E; outline-offset: -3px; }
 .if-subgenre.is-empty img { filter: grayscale(0.7) brightness(0.5); }
 @media (max-width: 600px) { .if-gbanner { min-height: 160px; } }
+
+/* 이름 찾기 뒤 결과 위치로 이동할 때 고정 머리줄에 가리지 않게 */
+#results { scroll-margin-top: 80px; }
