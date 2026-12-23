@@ -1,6 +1,7 @@
 /*
  * 커버형 공유 카드 편집 화면 (12-23).
  * 사진은 이 화면에서 옮기고 확대하며, 글자·로고는 서버가 그린 투명 조각을 겹치고 색을 입힌다(ranking/sharecard/film.py).
+ * 스크랩형은 인화지 사진 칸의 사진만 바꾸고 확대한다(글자는 그림 그대로).
  * 팀 공유 사이트(서버 없음)에서도 같은 코드를 쓴다. 조각 주소만 파일·data: 주소로 바뀐다.
  * 팀 이름과 문구는 끌어서 옮긴다. 서로 겹치지 않게 밀어내고, 하단에 고정한 점수와 카드 밖으로는 못 나간다.
  * 꾸민 내용은 저장하지 않는다. 완성한 그림은 '이미지 저장'으로 받는다.
@@ -87,6 +88,9 @@
     if (!ctx || !canvas.toBlob) return null;
 
     var W = config.width;
+    var design = "cover";
+    var views = {};       // 디자인 → 사진 확대·위치(디자인마다 따로)
+    var toned = null;     // 스크랩형 색을 입힌 지금 사진
     var kind = null;
     var cache = {};       // 주소 → 층 그림 약속
     var colors = {};      // 글자 층 → 고른 색(#rrggbb). 없으면 기본 색
@@ -107,35 +111,46 @@
 
     function say(text) { status.textContent = text; }
 
-    function height() { return config.kinds[kind].height; }
+    function sizes() { return design === "print" ? config.print.kinds : config.kinds; }
 
-    function fillScale() { return Math.max(W / photo.naturalWidth, height() / photo.naturalHeight); }
+    function height() { return sizes()[kind].height; }
+
+    // 사진이 들어가는 칸: 커버형은 카드 전체, 스크랩형은 인화지 안
+    function frame() {
+      if (design !== "print") return { x: 0, y: 0, w: W, h: height() };
+      var f = sizes()[kind].frame;
+      return { x: f[0], y: f[1], w: f[2], h: f[3] };
+    }
+
+    function focus() { return design === "print" ? config.print.focus : config.focus; }
+
+    function fillScale() { return Math.max(frame().w / photo.naturalWidth, frame().h / photo.naturalHeight); }
 
     // 사진 전체가 보이는 축소 비율(1 이하)
-    function minZoom() { return Math.min(W / photo.naturalWidth, height() / photo.naturalHeight) / fillScale(); }
+    function minZoom() { return Math.min(frame().w / photo.naturalWidth, frame().h / photo.naturalHeight) / fillScale(); }
 
-    // 빈 곳이 생기지 않게(사진이 카드보다 작은 방향은 카드 밖으로 나가지 않게) 사진 위치를 정한다
+    // 빈 곳이 생기지 않게(사진이 칸보다 작은 방향은 칸 밖으로 나가지 않게) 사진 위치를 정한다. 좌표는 칸 기준
     function place() {
-      var H = height(), s = fillScale() * zoom;
+      var F = frame(), s = fillScale() * zoom;
       var w = photo.naturalWidth * s, h = photo.naturalHeight * s;
-      var x = center ? W / 2 - center.x * w : (W - w) * config.focus[0];
-      var y = center ? H / 2 - center.y * h : (H - h) * config.focus[1];
-      return { x: clamp(x, Math.min(0, W - w), Math.max(0, W - w)), y: clamp(y, Math.min(0, H - h), Math.max(0, H - h)), w: w, h: h };
+      var x = center ? F.w / 2 - center.x * w : (F.w - w) * focus()[0];
+      var y = center ? F.h / 2 - center.y * h : (F.h - h) * focus()[1];
+      return { x: clamp(x, Math.min(0, F.w - w), Math.max(0, F.w - w)), y: clamp(y, Math.min(0, F.h - h), Math.max(0, F.h - h)), w: w, h: h };
     }
 
     function moveBy(dx, dy) {
       if (!photo) return;
-      var p = place();
-      var x = clamp(p.x + dx, Math.min(0, W - p.w), Math.max(0, W - p.w));
-      var y = clamp(p.y + dy, Math.min(0, height() - p.h), Math.max(0, height() - p.h));
-      center = { x: (W / 2 - x) / p.w, y: (height() / 2 - y) / p.h };
+      var F = frame(), p = place();
+      var x = clamp(p.x + dx, Math.min(0, F.w - p.w), Math.max(0, F.w - p.w));
+      var y = clamp(p.y + dy, Math.min(0, F.h - p.h), Math.max(0, F.h - p.h));
+      center = { x: (F.w / 2 - x) / p.w, y: (F.h / 2 - y) / p.h };
       draw();
     }
 
     function setZoom(value) {
       if (!photo) return;
-      var p = place();
-      center = { x: (W / 2 - p.x) / p.w, y: (height() / 2 - p.y) / p.h };  // 가운데를 잡고 확대
+      var F = frame(), p = place();
+      center = { x: (F.w / 2 - p.x) / p.w, y: (F.h / 2 - p.y) / p.h };  // 가운데를 잡고 확대
       zoom = clamp(value, minZoom(), MAX_ZOOM);
       if (zoomInput) zoomInput.value = zoom;
       say(zoom > BLUR_WARNING_ZOOM ? "많이 확대하면 사진이 흐려질 수 있습니다." : "");
@@ -179,7 +194,7 @@
     }
 
     function hit(x, y) {
-      if (!drawn) return "photo";
+      if (!drawn || design === "print") return "photo";
       var off = offsetsFor(kind);
       for (var i = BLOCKS.length - 1; i >= 0; i--) {
         var name = BLOCKS[i], box = drawn.boxes[name];
@@ -191,66 +206,112 @@
 
     function move(what, dx, dy) {
       if (what === "photo") moveBy(dx, dy);
-      else if (drawn && drawn.kind === kind) moveBlock(what, dx, dy);
+      else if (ready() && design === "cover") moveBlock(what, dx, dy);
     }
 
     // 축소해서 빈 곳이 생기면 같은 사진을 흐리게 깔아 채운다
-    function drawBlurred() {
-      var H = height(), small = document.createElement("canvas");
-      small.width = 36; small.height = Math.round(36 * H / W);
+    function drawBlurred(source, F) {
+      var small = document.createElement("canvas");
+      small.width = 36; small.height = Math.max(1, Math.round(36 * F.h / F.w));
       var sctx = small.getContext("2d");
       var s = Math.max(small.width / photo.naturalWidth, small.height / photo.naturalHeight);
       var w = photo.naturalWidth * s, h = photo.naturalHeight * s;
-      sctx.drawImage(photo, (small.width - w) / 2, (small.height - h) / 2, w, h);
-      ctx.drawImage(small, 0, 0, W, H);
+      sctx.drawImage(source, (small.width - w) / 2, (small.height - h) / 2, w, h);
+      ctx.drawImage(small, F.x, F.y, F.w, F.h);
       ctx.fillStyle = "rgba(20,17,15,.35)";
-      ctx.fillRect(0, 0, W, H);
+      ctx.fillRect(F.x, F.y, F.w, F.h);
     }
 
+    function drawPhoto(source) {
+      var F = frame(), p = place();
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(F.x, F.y, F.w, F.h);
+      ctx.clip();
+      if (p.w < F.w - 1 || p.h < F.h - 1) drawBlurred(source, F);
+      ctx.drawImage(source, F.x + p.x, F.y + p.y, p.w, p.h);
+      ctx.restore();
+    }
+
+    // 스크랩형 사진의 옅은 갈색 톤(film.py의 PRINT_PHOTO_FILTERS와 같은 값: 세피아 .12, 대비 .94, 채도 .88)
+    function printTone(img) {
+      var c = document.createElement("canvas");
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      var g = c.getContext("2d", { willReadFrequently: true });
+      g.drawImage(img, 0, 0);
+      var pixels = g.getImageData(0, 0, c.width, c.height), d = pixels.data;
+      for (var i = 0; i < d.length; i += 4) {
+        var r = d[i], gr = d[i + 1], b = d[i + 2];
+        var sr = r + 0.12 * (0.393 * r + 0.769 * gr + 0.189 * b - r);
+        var sg = gr + 0.12 * (0.349 * r + 0.686 * gr + 0.168 * b - gr);
+        var sb = b + 0.12 * (0.272 * r + 0.534 * gr + 0.131 * b - b);
+        sr = (sr - 127.5) * 0.94 + 127.5; sg = (sg - 127.5) * 0.94 + 127.5; sb = (sb - 127.5) * 0.94 + 127.5;
+        var gray = 0.2126 * sr + 0.7152 * sg + 0.0722 * sb;
+        d[i] = gray + (sr - gray) * 0.88;
+        d[i + 1] = gray + (sg - gray) * 0.88;
+        d[i + 2] = gray + (sb - gray) * 0.88;
+      }
+      g.putImageData(pixels, 0, 0);
+      return c;
+    }
+
+    function drawGrain(opacity) {
+      if (!grain) return;
+      var H = height();
+      ctx.globalCompositeOperation = "overlay";
+      ctx.globalAlpha = opacity;
+      ctx.drawImage(grain, 0, 0, grain.naturalWidth, H, 0, 0, W, H);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+    }
+
+    function ready() { return !!drawn && drawn.kind === kind && drawn.design === design; }
+
     function draw() {
-      if (!drawn || drawn.kind !== kind) return;
+      if (!ready()) return;
       var H = height();
       if (canvas.height !== H) canvas.height = H;
       ctx.imageSmoothingQuality = "high";
       ctx.globalCompositeOperation = "source-over";
       ctx.globalAlpha = 1;
-      ctx.fillStyle = config.background;
+      ctx.fillStyle = design === "print" ? config.print.background : config.background;
       ctx.fillRect(0, 0, W, H);
-      if (photo) {
-        var p = place();
-        if (p.w < W - 1 || p.h < H - 1) drawBlurred();
-        ctx.drawImage(photo, p.x, p.y, p.w, p.h);
-      }
-      var off = offsetsFor(kind);
-      ctx.drawImage(drawn.vignette, 0, 0, W, H);
-      ctx.drawImage(drawn.blocks.name, off.name.x, off.name.y);
-      ctx.drawImage(drawn.blocks.phrase, off.phrase.x, off.phrase.y);
-      ctx.drawImage(drawn.blocks.score, 0, 0);
-      ctx.drawImage(drawn.band, 0, 0, W, H);
-      ctx.font = config.dateSize + "px 'iF Card Date', serif";
-      ctx.textAlign = "right";
-      ctx.textBaseline = "alphabetic";
-      ctx.fillStyle = "#fff";
-      ctx.fillText(today(), config.dateRight, config.kinds[kind].dateBaseline);
-      if (grain) {
-        ctx.globalCompositeOperation = "overlay";
-        ctx.globalAlpha = config.grainOpacity;
-        ctx.drawImage(grain, 0, 0, grain.naturalWidth, H, 0, 0, W, H);
-        ctx.globalCompositeOperation = "source-over";
-        ctx.globalAlpha = 1;
+      if (design === "print") {
+        ctx.drawImage(drawn.base, 0, 0, W, H);
+        if (photo) {
+          if (!toned || toned.of !== photo) toned = { of: photo, image: printTone(photo) };
+          drawPhoto(toned.image);
+        }
+        ctx.drawImage(drawn.overlay, 0, 0, W, H);
+        drawGrain(config.print.grainOpacity);
+      } else {
+        if (photo) drawPhoto(photo);
+        var off = offsetsFor(kind);
+        ctx.drawImage(drawn.vignette, 0, 0, W, H);
+        ctx.drawImage(drawn.blocks.name, off.name.x, off.name.y);
+        ctx.drawImage(drawn.blocks.phrase, off.phrase.x, off.phrase.y);
+        ctx.drawImage(drawn.blocks.score, 0, 0);
+        ctx.drawImage(drawn.band, 0, 0, W, H);
+        ctx.font = config.dateSize + "px 'iF Card Date', serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "#fff";
+        ctx.fillText(today(), config.dateRight, config.kinds[kind].dateBaseline);
+        drawGrain(config.grainOpacity);
       }
       scheduleExport();
     }
 
     // 저장·공유 버튼을 누르자마자 쓸 수 있게, 움직임이 멈추면 그림 파일을 만들어 둔다
     function scheduleExport() {
-      var k = kind;
+      var k = kind, d = design;
+      var filename = (d === "print" ? config.print.filename : config.filename) + "-" + k + ".jpg";
       clearTimeout(exportTimer);
       exportTimer = setTimeout(function () {
-        if (k !== kind) return;
+        if (k !== kind || d !== design) return;
         try {
           canvas.toBlob(function (blob) {
-            if (blob && k === kind) hooks.onImage(k, blob, config.filename + "-" + k + ".jpg");
+            if (blob && k === kind && d === design) hooks.onImage(d + "-" + k, blob, filename);
           }, "image/jpeg", 0.92);
         } catch (e) {  // 폴더를 더블클릭으로 연 경우(file://)에는 그림을 저장할 수 없다
           hooks.onFail();
@@ -313,13 +374,61 @@
     }
     var dateFont = loadDateFont();
 
-    function show(next) {
+    // 사진 확대·위치는 디자인마다 따로 기억한다
+    function switchTo(next) {
+      if (next === design) return;
+      views[design] = { zoom: zoom, center: center };
+      design = next;
+      var saved = views[design] || { zoom: 1, center: null };
+      zoom = saved.zoom;
+      center = saved.center;
+      target = "photo";
+      // 스크랩형은 사진만: 글자 색·문구 탭을 숨기고 사진 탭을 연다
+      Array.prototype.forEach.call(root.querySelectorAll("[data-tab]"), function (tab) {
+        if (design === "print" && tab.dataset.tab === "photo") tab.click();
+        tab.hidden = design === "print" && tab.dataset.tab !== "photo";
+      });
+    }
+
+    function fitZoom() {
+      if (!photo) return;
+      zoom = clamp(zoom, minZoom(), MAX_ZOOM);
+      if (zoomInput) { zoomInput.min = minZoom(); zoomInput.value = zoom; }
+    }
+
+    function finish(made) {
+      drawn = made;
+      say("");
+      fitZoom();
+      if (design === "cover") BLOCKS.forEach(function (name) { moveBlock(name, 0, 0); });  // 내용이 바뀌어도 범위 안에
+      draw();
+      if (choice && !photo) pick(choice);
+    }
+
+    function failed(number, first) {
+      if (number !== shown) return;
+      if (first) hooks.onFail();
+      else say("바꾼 내용을 불러오지 못했습니다. 다시 눌러 주세요.");
+    }
+
+    function showPrint(number, first) {
+      var size = config.print.kinds[kind], k = kind;
+      Promise.all([size.base, size.overlay, config.grain].map(layer)).then(function (images) {
+        if (number !== shown) return;
+        grain = images[2];
+        finish({ design: "print", kind: k, base: images[0], overlay: images[1] });
+      }).catch(function () { failed(number, first); });
+    }
+
+    function show(next, nextDesign) {
+      switchTo(nextDesign || "cover");
       kind = next;
       var number = ++shown;
+      var first = !drawn;
+      if (!ready()) say("카드를 그리는 중입니다. 잠시만 기다려 주세요…");
+      if (design === "print") { showPrint(number, first); return; }
       var size = config.kinds[next];
       var names = Object.keys(config.parts);
-      var first = !drawn;
-      if (!drawn || drawn.kind !== next) say("카드를 그리는 중입니다. 잠시만 기다려 주세요…");
       var wanted = names.map(function (name) { return config.parts[name]; })
         .concat([size.vignette, size.band, config.grain]);
       if (phrase >= 0) wanted.push(config.phraseParts[phrase]);
@@ -327,24 +436,12 @@
         if (number !== shown) return;
         var images = result[0], parts = {};
         names.forEach(function (name, i) { parts[name] = images[i]; });
-        var made = { kind: next, vignette: images[names.length], band: images[names.length + 1], boxes: {} };
+        var made = { design: "cover", kind: next, vignette: images[names.length], band: images[names.length + 1], boxes: {} };
         grain = images[names.length + 2];
         made.blocks = compose(next, parts, phrase >= 0 ? images[names.length + 3] : null);
         BLOCKS.concat("score").forEach(function (name) { made.boxes[name] = bounds(made.blocks[name]); });
-        drawn = made;
-        say("");
-        if (photo) {
-          zoom = clamp(zoom, minZoom(), MAX_ZOOM);
-          if (zoomInput) { zoomInput.min = minZoom(); zoomInput.value = zoom; }
-        }
-        BLOCKS.forEach(function (name) { moveBlock(name, 0, 0); });  // 내용이 바뀌어도 범위 안에
-        draw();
-        if (choice && !photo) pick(choice);
-      }).catch(function () {
-        if (number !== shown) return;
-        if (first) hooks.onFail();
-        else say("바꾼 내용을 불러오지 못했습니다. 다시 눌러 주세요.");
-      });
+        finish(made);
+      }).catch(function () { failed(number, first); });
     }
 
     function pick(next) {
@@ -408,6 +505,7 @@
         zoom = 1;
         center = null;
         offsets = {};
+        views = {};
         target = "photo";
         colors = {};
         colorTarget = config.colorTargets[0].key;
@@ -416,7 +514,7 @@
         paintChoices();
         if (zoomInput) zoomInput.value = 1;
         say("");
-        show(kind);
+        show(kind, design);
         if (photo && choice !== config.photos[0]) pick(config.photos[0]);
       });
     }
