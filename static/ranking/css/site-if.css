@@ -39,21 +39,12 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--focus-ring); ou
 }
 
 /* ---------- 글자 스타일 ---------- */
-.if-display {
-  margin: 0;
-  font-size: var(--text-display-size); line-height: var(--text-display-line);
-  font-weight: var(--text-display-weight); letter-spacing: var(--text-display-tracking);
-}
 .if-h2 {
   margin: 0;
   font-size: var(--text-h2-size); line-height: var(--text-h2-line);
   font-weight: var(--text-h2-weight); letter-spacing: var(--text-h2-tracking);
 }
-.if-body-lg { font-size: var(--text-body-lg-size); line-height: var(--text-body-lg-line); color: var(--ink-muted); margin: 0; }
 .if-caption { font-size: var(--text-caption-size); line-height: var(--text-caption-line); font-weight: var(--text-caption-weight); color: var(--ink-subtle); }
-@media (max-width: 640px) {
-  .if-display { font-size: 32px; line-height: 40px; }
-}
 
 /* ---------- 레이아웃 ---------- */
 .if-container { max-width: var(--content-max); margin: 0 auto; padding: 0 32px; }
@@ -112,39 +103,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--focus-ring); ou
 .if-preview p { margin: 0; padding: var(--space-2) 0; font-size: var(--text-caption-size); line-height: var(--text-caption-line); }
 
 /* ---------- 랭킹 메인 ---------- */
-.if-hero { display: flex; flex-direction: column; gap: var(--space-3); margin-bottom: var(--space-8); }
-.if-hero .if-caption { margin: 0; }
-
-.if-tabs { display: flex; gap: var(--space-2); margin-bottom: var(--space-8); overflow-x: auto; padding-bottom: 2px; }
-.if-tabs a {
-  display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4);
-  border-radius: var(--radius-full); border: 1px solid var(--border); background: var(--surface);
-  color: var(--ink-muted); font-weight: 600; text-decoration: none; white-space: nowrap;
-}
-.if-tabs a:hover { color: var(--ink); background: var(--bg-subtle); }
-.if-tabs a[aria-current="page"] { background: var(--primary-tint); border-color: var(--primary); color: var(--primary); }
-
-.if-section { margin-top: var(--space-12); }
-.if-section:first-of-type { margin-top: 0; }
-.if-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
-.if-section__head a { color: inherit; text-decoration: none; }
-.if-section__head a:hover { color: var(--primary); }
-
-/* 카드 배치: 1024px 이상 3열, 640~1024px 2열, 640px 이하 1열 */
-.if-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); list-style: none; margin: 0; padding: 0; }
-.if-grid > li { display: flex; }
-.if-grid > li > .if-card { flex: 1; min-width: 0; }
-@media (max-width: 1024px) { .if-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .if-grid { grid-template-columns: minmax(0, 1fr); } }
-.if-grid + .if-grid { margin-top: var(--space-4); }
-
-/* 카드 안 보강: 1~3위 메달, 카드 전체 링크 */
-.if-card { position: relative; }
-.if-card__rank .if-medal { width: 32px; height: 32px; font-size: 16px; font-variant-numeric: tabular-nums; }
-.if-card--top .if-card__rank .if-medal { width: 40px; height: 40px; font-size: 20px; }
-.if-card__name { overflow: hidden; text-overflow: ellipsis; }
-.if-card__meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
 .if-note { margin-top: var(--space-12); color: var(--ink-muted); }
 .if-note p { margin: 0 0 var(--space-2); }
 .if-unranked { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
@@ -169,7 +127,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--focus-ring); ou
   color: #fff; text-align: center;
 }
 .if-stage__inner { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding-top: var(--space-6); padding-bottom: var(--space-6); }
-.if-stage__eyebrow { margin: 0; font-size: var(--text-label-size); line-height: var(--text-label-line); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255, 255, 255, 0.82); }
 .if-stage__title {
   margin: 0; max-width: 18em;
   font-size: clamp(30px, 5.2vw, 56px); line-height: 1.2; font-weight: 800; letter-spacing: -0.02em;
@@ -348,15 +305,6 @@ img.if-acard__img { top: -16.67%; height: 133.34%; }
 .if-pill:hover { background: #F7BC9D; color: #6B2A0A; }
 .if-links { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .if-links .if-btn { min-height: 36px; padding: 0 var(--space-3); font-size: 14px; }
-
-.if-raw { margin-top: var(--space-3); padding: var(--space-4); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); background: var(--bg-subtle); }
-.if-raw__title { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: 15px; line-height: 22px; font-weight: 700; }
-.if-raw .if-caption { margin: var(--space-1) 0 var(--space-3); }
-.if-raw__grid { margin: 0; display: grid; grid-template-columns: 1fr; gap: var(--space-3); }
-.if-raw__grid dt { font-size: 12px; color: var(--ink-subtle); font-weight: 600; }
-.if-raw__grid dd { margin: 0; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.if-raw__grid .if-caption { margin: 0; }
-.if-raw__none { margin: 0; color: var(--ink-muted); }
 
 /* Take-off 달력 */
 .if-cal { padding: var(--space-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }

@@ -22,7 +22,7 @@
 .if-btn--secondary:hover { background: var(--bg-subtle); }
 .if-btn--ghost { background: transparent; color: var(--primary); }
 .if-btn--ghost:hover { background: var(--primary-tint); }
-.if-btn:focus-visible, .if-card:focus-visible, .if-header__link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.if-btn:focus-visible, .if-header__link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* ---------- Tags ---------- */
 .if-tag { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: var(--radius-sm); background: var(--bg-subtle); border: 1px solid var(--border); color: var(--ink-muted); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.02em; }
@@ -41,31 +41,3 @@
 .if-medal--2 { background: var(--medal-silver); }
 .if-medal--3 { background: var(--medal-bronze); }
 
-/* ---------- Musician card ---------- */
-.if-card { display: flex; gap: 16px; padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); color: var(--ink); text-decoration: none; font-family: var(--font-sans); transition: transform .15s ease, box-shadow .15s ease, background-color .15s; }
-.if-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-card-hover); background: var(--surface-raised); }
-.if-card__rank { width: 40px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.if-card__rank-num { font-size: 22px; line-height: 24px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.if-card__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.if-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.if-card__name { margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; }
-.if-card__meta { margin: 2px 0 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-muted); }
-.if-card__score { text-align: right; flex-shrink: 0; }
-.if-card__score-num { display: block; font-size: 28px; line-height: 32px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.if-card__score-label { display: block; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-subtle); }
-.if-card__tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.if-card--top { border-radius: var(--radius-xl); padding: 24px; }
-@media (max-width: 640px) { .if-card { padding: 16px; gap: 12px; } }
-
-/* ---------- Indicator bars ---------- */
-.if-bars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-.if-bar { display: flex; flex-direction: column; gap: 4px; }
-.if-bar__track { height: 6px; border-radius: 999px; background: var(--bg-subtle); border: 1px solid var(--border); overflow: hidden; }
-.if-bar__fill { height: 100%; border-radius: 999px; }
-.if-bar__label { font-size: 11px; line-height: 14px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.if-bar--live .if-bar__fill { background: var(--ind-live); }
-.if-bar--fandom .if-bar__fill { background: var(--ind-fandom); }
-.if-bar--lineup .if-bar__fill { background: var(--ind-lineup); }
-.if-bar--activity .if-bar__fill { background: var(--ind-activity); }
-.if-bar--streaming .if-bar__fill { background: var(--ind-streaming); }
-.if-bar--empty .if-bar__track { background: repeating-linear-gradient(45deg, var(--bg-subtle) 0 4px, var(--border) 4px 6px); }
